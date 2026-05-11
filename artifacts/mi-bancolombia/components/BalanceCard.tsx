@@ -3,17 +3,9 @@ import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Colors from "@/constants/colors";
 import { useApp } from "@/context/AppContext";
+import { formatMoney } from "@/hooks/useCurrency";
 
 const C = Colors.light;
-
-function formatCOP(amount: number, symbol?: string) {
-  return new Intl.NumberFormat("es-CO", {
-    style: "currency",
-    currency: "COP",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
 
 export function BalanceCard() {
   const { accounts, balanceVisible, toggleBalanceVisible } = useApp();
@@ -43,14 +35,19 @@ export function BalanceCard() {
   }
 
   const main = accounts[0];
-  const total = accounts.reduce((s, a) => s + a.balance, 0);
+  const primaryCurrencyCode = main.currencyCode ?? "COP";
+  const primaryCurrencySymbol = main.currencySymbol ?? "$";
+
+  const total = accounts
+    .filter((a) => a.currencyCode === primaryCurrencyCode)
+    .reduce((s, a) => s + a.balance, 0);
 
   return (
     <View style={styles.card}>
       <View style={styles.header}>
         <View>
           <Text style={styles.label}>Saldo total disponible</Text>
-          <Text style={styles.accountNum}>{main.number}</Text>
+          <Text style={styles.accountNum}>{main.number} · {main.currency ?? "Peso colombiano"}</Text>
         </View>
         <TouchableOpacity onPress={toggleBalanceVisible} style={styles.eyeBtn}>
           <Feather
@@ -62,19 +59,28 @@ export function BalanceCard() {
       </View>
       <View style={styles.balanceRow}>
         {balanceVisible ? (
-          <Text style={styles.balance}>{formatCOP(total)}</Text>
+          <Text style={styles.balance}>
+            {formatMoney(total, primaryCurrencyCode, primaryCurrencySymbol)}
+          </Text>
         ) : (
-          <Text style={styles.balance}>$ •••••••</Text>
+          <Text style={styles.balance}>{primaryCurrencySymbol} •••••••</Text>
         )}
       </View>
       <View style={styles.accounts}>
         {accounts.map((acc) => (
           <View key={acc.id} style={styles.accountItem}>
-            <Text style={styles.accountName}>{acc.name}</Text>
+            <View>
+              <Text style={styles.accountName}>{acc.name}</Text>
+              {acc.currencyCode !== primaryCurrencyCode && (
+                <Text style={styles.accountCurrency}>{acc.currencyCode} · {acc.currency}</Text>
+              )}
+            </View>
             {balanceVisible ? (
-              <Text style={styles.accountBalance}>{formatCOP(acc.balance)}</Text>
+              <Text style={styles.accountBalance}>
+                {formatMoney(acc.balance, acc.currencyCode ?? "COP", acc.currencySymbol ?? "$")}
+              </Text>
             ) : (
-              <Text style={styles.accountBalance}>$ •••••</Text>
+              <Text style={styles.accountBalance}>{acc.currencySymbol ?? "$"} •••••</Text>
             )}
           </View>
         ))}
@@ -102,7 +108,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
   },
   accountNum: {
-    fontSize: 13,
+    fontSize: 12,
     color: "#1C1C1E",
     fontFamily: "Inter_500Medium",
     marginTop: 2,
@@ -124,10 +130,16 @@ const styles = StyleSheet.create({
   accountItem: {
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "center",
   },
   accountName: {
     fontSize: 13,
     color: "rgba(0,0,0,0.7)",
+    fontFamily: "Inter_400Regular",
+  },
+  accountCurrency: {
+    fontSize: 10,
+    color: "rgba(0,0,0,0.5)",
     fontFamily: "Inter_400Regular",
   },
   accountBalance: {

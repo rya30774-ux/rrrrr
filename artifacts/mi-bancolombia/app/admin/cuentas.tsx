@@ -139,8 +139,13 @@ export default function CuentasScreen() {
     load();
   };
 
-  const fmt = (n: number) =>
-    new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(n);
+  const fmt = (n: number, currencyCode = "COP", currencySymbol = "$") => {
+    try {
+      return new Intl.NumberFormat("es-CO", { style: "currency", currency: currencyCode, maximumFractionDigits: 0 }).format(n);
+    } catch {
+      return `${currencySymbol}${Math.abs(n).toLocaleString("es-CO")}`;
+    }
+  };
 
   return (
     <View style={[styles.container, { paddingTop: topPad }]}>
@@ -349,18 +354,18 @@ export default function CuentasScreen() {
                   <Text style={styles.previewLabel}>Vista previa del saldo</Text>
                   <View style={styles.previewRow}>
                     <Text style={styles.previewItem}>Saldo actual</Text>
-                    <Text style={styles.previewValue}>{fmt(txAccount.balance)}</Text>
+                    <Text style={styles.previewValue}>{fmt(txAccount.balance, txAccount.currencyCode, txAccount.currencySymbol)}</Text>
                   </View>
                   <View style={styles.previewRow}>
                     <Text style={styles.previewItem}>{txSign === "credit" ? "Crédito" : "Débito"}</Text>
                     <Text style={[styles.previewValue, { color: txSign === "credit" ? GREEN : RED }]}>
-                      {txSign === "credit" ? "+" : "-"}{fmt(Number(txAmount))}
+                      {txSign === "credit" ? "+" : "-"}{fmt(Number(txAmount), txAccount.currencyCode, txAccount.currencySymbol)}
                     </Text>
                   </View>
                   <View style={[styles.previewRow, { borderTopWidth: 1, borderTopColor: BORDER, paddingTop: 8 }]}>
                     <Text style={[styles.previewItem, { fontFamily: "Inter_700Bold", color: TEXT }]}>Nuevo saldo</Text>
                     <Text style={[styles.previewValue, { color: YELLOW, fontFamily: "Inter_700Bold" }]}>
-                      {fmt(txAccount.balance + (txSign === "credit" ? Number(txAmount) : -Number(txAmount)))}
+                      {fmt(txAccount.balance + (txSign === "credit" ? Number(txAmount) : -Number(txAmount)), txAccount.currencyCode, txAccount.currencySymbol)}
                     </Text>
                   </View>
                 </View>

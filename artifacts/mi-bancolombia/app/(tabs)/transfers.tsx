@@ -15,6 +15,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
 import { useApp } from "@/context/AppContext";
+import { useCurrency } from "@/hooks/useCurrency";
 
 const C = Colors.light;
 
@@ -31,6 +32,7 @@ export default function TransfersScreen() {
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const { accounts, balanceVisible } = useApp();
+  const { currencySymbol, currencyCode, formatAmount } = useCurrency();
   const [amount, setAmount] = useState("");
   const [selected, setSelected] = useState<Contact | null>(null);
   const [note, setNote] = useState("");
@@ -49,7 +51,7 @@ export default function TransfersScreen() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     Alert.alert(
       "¡Transferencia exitosa!",
-      `Se enviaron $${displayAmount} COP a ${selected.name}`,
+      `Se enviaron ${currencySymbol}${displayAmount} ${currencyCode} a ${selected.name}`,
       [{ text: "OK", onPress: () => { setAmount(""); setSelected(null); setNote(""); } }]
     );
   };
@@ -68,7 +70,7 @@ export default function TransfersScreen() {
           <View style={styles.amountSection}>
             <Text style={styles.amountLabel}>¿Cuánto deseas transferir?</Text>
             <View style={styles.amountRow}>
-              <Text style={styles.currency}>$</Text>
+              <Text style={styles.currency}>{currencySymbol}</Text>
               <TextInput
                 style={styles.amountInput}
                 value={displayAmount}
@@ -77,11 +79,11 @@ export default function TransfersScreen() {
                 placeholder="0"
                 placeholderTextColor="#C0C0C0"
               />
-              <Text style={styles.cop}>COP</Text>
+              <Text style={styles.cop}>{currencyCode}</Text>
             </View>
             <Text style={styles.fromAccount}>
               Desde: {accounts[0].name} • {balanceVisible
-                ? new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", minimumFractionDigits: 0 }).format(accounts[0].balance)
+                ? formatAmount(accounts[0].balance)
                 : "•••••"}
             </Text>
           </View>

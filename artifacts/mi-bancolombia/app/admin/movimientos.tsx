@@ -12,6 +12,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "@/context/AppContext";
 import type { Transaction, RegisteredUser } from "@/context/AppContext";
+import { formatMoney } from "@/hooks/useCurrency";
 
 const BG = "#0F1320";
 const CARD = "#161B2E";
@@ -24,7 +25,7 @@ const RED = "#EF4444";
 const BLUE = "#3B82F6";
 const ORANGE = "#F59E0B";
 
-type TxWithUser = Transaction & { userName: string };
+type TxWithUser = Transaction & { userName: string; currencyCode: string; currencySymbol: string };
 
 const CATEGORIES = ["Todas", "Compras", "Ingresos", "Entretenimiento", "Transferencias", "Servicios", "Alimentación", "Transporte"];
 
@@ -47,7 +48,12 @@ export default function MovimientosScreen() {
     setUsers(regular);
     const withUser: TxWithUser[] = txs.map((tx) => {
       const owner = regular.find((usr) => usr.id === tx.userId);
-      return { ...tx, userName: owner ? `${owner.firstName} ${owner.lastName}` : "Demo" };
+      return {
+        ...tx,
+        userName: owner ? `${owner.firstName} ${owner.lastName}` : "Demo",
+        currencyCode: owner?.currencyCode ?? "COP",
+        currencySymbol: owner?.currencySymbol ?? "$",
+      };
     });
     setTransactions(withUser);
     setLoading(false);
@@ -71,6 +77,8 @@ export default function MovimientosScreen() {
 
   const fmt = (n: number) =>
     new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(n);
+  const fmtTx = (tx: TxWithUser) =>
+    formatMoney(Math.abs(tx.amount), tx.currencyCode, tx.currencySymbol);
 
   return (
     <View style={[styles.container, { paddingTop: topPad }]}>
@@ -170,7 +178,7 @@ export default function MovimientosScreen() {
                 </View>
                 <View style={{ alignItems: "flex-end" }}>
                   <Text style={[styles.txAmt, { color: tx.type === "credit" ? GREEN : RED }]}>
-                    {tx.type === "credit" ? "+" : "-"}{fmt(Math.abs(tx.amount))}
+                    {tx.type === "credit" ? "+" : "-"}{fmtTx(tx)}
                   </Text>
                   <View style={[styles.txStatus, { backgroundColor: tx.status === "completed" ? GREEN + "22" : ORANGE + "22" }]}>
                     <Text style={[styles.txStatusText, { color: tx.status === "completed" ? GREEN : ORANGE }]}>
@@ -188,7 +196,8 @@ export default function MovimientosScreen() {
                   <TxRow label="Tipo" value={tx.type === "credit" ? "Crédito (Entrada)" : "Débito (Salida)"} />
                   <TxRow label="Categoría" value={tx.category} />
                   <TxRow label="Estado" value={tx.status === "completed" ? "Completado" : "Pendiente"} />
-                  <TxRow label="Monto" value={fmt(Math.abs(tx.amount))} />
+                  <TxRow label="Monto" value={fmtTx(tx)} />
+                  <TxRow label="Divisa" value={`${tx.currencyCode} (${tx.currencySymbol})`} />
                   <TxRow label="Fecha" value={tx.date} />
                   {tx.userId && <TxRow label="ID Usuario" value={tx.userId} />}
                 </View>

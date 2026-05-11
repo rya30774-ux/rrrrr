@@ -3,6 +3,8 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Colors from "@/constants/colors";
 import type { Transaction } from "@/context/AppContext";
+import { useApp } from "@/context/AppContext";
+import { formatMoney } from "@/hooks/useCurrency";
 
 const C = Colors.light;
 
@@ -14,6 +16,14 @@ const CATEGORY_ICONS: Record<string, keyof typeof Feather.glyphMap> = {
   Servicios: "zap",
   Alimentación: "coffee",
   Transporte: "truck",
+  Nómina: "briefcase",
+  Consignación: "arrow-down-circle",
+  Retiro: "arrow-up-circle",
+  Crédito: "credit-card",
+  Ajuste: "settings",
+  Devolución: "rotate-ccw",
+  Otros: "more-horizontal",
+  "Pago de servicios": "zap",
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -24,16 +34,15 @@ const CATEGORY_COLORS: Record<string, string> = {
   Servicios: "#F59E0B",
   Alimentación: "#F97316",
   Transporte: "#6B7280",
+  Nómina: "#10B981",
+  Consignación: "#10B981",
+  Retiro: "#EF4444",
+  Crédito: "#3B82F6",
+  Ajuste: "#F59E0B",
+  Devolución: "#8B5CF6",
+  Otros: "#6B7280",
+  "Pago de servicios": "#F59E0B",
 };
-
-function formatCOP(amount: number) {
-  const abs = Math.abs(amount);
-  return new Intl.NumberFormat("es-CO", {
-    style: "currency",
-    currency: "COP",
-    minimumFractionDigits: 0,
-  }).format(abs);
-}
 
 function formatDate(dateStr: string) {
   const d = new Date(dateStr + "T00:00:00");
@@ -43,13 +52,19 @@ function formatDate(dateStr: string) {
 type Props = {
   transaction: Transaction;
   balanceVisible: boolean;
+  currencyCode?: string;
+  currencySymbol?: string;
 };
 
-export function TransactionItem({ transaction, balanceVisible }: Props) {
-  const icon =
-    CATEGORY_ICONS[transaction.category] ?? "circle";
-  const iconColor =
-    CATEGORY_COLORS[transaction.category] ?? C.textSecondary;
+export function TransactionItem({ transaction, balanceVisible, currencyCode, currencySymbol }: Props) {
+  const { accounts } = useApp();
+
+  const account = accounts.find((a) => a.id === transaction.accountId);
+  const code = currencyCode ?? account?.currencyCode ?? "COP";
+  const symbol = currencySymbol ?? account?.currencySymbol ?? "$";
+
+  const icon = CATEGORY_ICONS[transaction.category] ?? "circle";
+  const iconColor = CATEGORY_COLORS[transaction.category] ?? C.textSecondary;
   const isCredit = transaction.type === "credit";
 
   return (
@@ -67,7 +82,7 @@ export function TransactionItem({ transaction, balanceVisible }: Props) {
       </View>
       <Text style={[styles.amount, isCredit ? styles.credit : styles.debit]}>
         {balanceVisible
-          ? `${isCredit ? "+" : "-"}${formatCOP(transaction.amount)}`
+          ? `${isCredit ? "+" : "-"}${formatMoney(transaction.amount, code, symbol)}`
           : "•••••"}
       </Text>
     </View>
@@ -89,9 +104,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  info: {
-    flex: 1,
-  },
+  info: { flex: 1 },
   desc: {
     fontSize: 14,
     color: C.text,
@@ -107,10 +120,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "Inter_600SemiBold",
   },
-  credit: {
-    color: "#10B981",
-  },
-  debit: {
-    color: C.text,
-  },
+  credit: { color: "#10B981" },
+  debit: { color: C.text },
 });

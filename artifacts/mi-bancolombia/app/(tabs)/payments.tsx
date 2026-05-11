@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
+import { useCurrency } from "@/hooks/useCurrency";
 
 const C = Colors.light;
 
@@ -37,18 +38,12 @@ const SERVICES: Service[] = [
   { id: "beca", name: "ICFES", icon: "book", color: "#F97316", category: "Gobierno" },
 ];
 
-const RECHARGE_OPS = [
-  { label: "$2.000", value: "2000" },
-  { label: "$5.000", value: "5000" },
-  { label: "$10.000", value: "10000" },
-  { label: "$20.000", value: "20000" },
-  { label: "$30.000", value: "30000" },
-  { label: "$50.000", value: "50000" },
-];
+const RECHARGE_VALUES = ["2000", "5000", "10000", "20000", "30000", "50000"];
 
 type Tab = "services" | "recharge";
 
 export default function PaymentsScreen() {
+  const { currencySymbol, currencyCode, formatAmount } = useCurrency();
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const [tab, setTab] = useState<Tab>("services");
@@ -79,7 +74,7 @@ export default function PaymentsScreen() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     Alert.alert(
       "✓ Recarga exitosa",
-      `Recarga de $${new Intl.NumberFormat("es-CO").format(parseInt(selectedRecharge))} al ${phone}`,
+      `Recarga de ${formatAmount(parseInt(selectedRecharge))} al ${phone}`,
       [{ text: "OK", onPress: () => { setPhone(""); setSelectedRecharge(""); } }]
     );
   };
@@ -162,22 +157,22 @@ export default function PaymentsScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Valor de recarga</Text>
             <View style={styles.rechargeGrid}>
-              {RECHARGE_OPS.map((o) => (
+              {RECHARGE_VALUES.map((v) => (
                 <TouchableOpacity
-                  key={o.value}
+                  key={v}
                   style={[
                     styles.rechargeOption,
-                    selectedRecharge === o.value && styles.rechargeSelected,
+                    selectedRecharge === v && styles.rechargeSelected,
                   ]}
-                  onPress={() => setSelectedRecharge(o.value)}
+                  onPress={() => setSelectedRecharge(v)}
                 >
                   <Text
                     style={[
                       styles.rechargeAmount,
-                      selectedRecharge === o.value && styles.rechargeAmountSelected,
+                      selectedRecharge === v && styles.rechargeAmountSelected,
                     ]}
                   >
-                    {o.label}
+                    {formatAmount(parseInt(v))}
                   </Text>
                 </TouchableOpacity>
               ))}

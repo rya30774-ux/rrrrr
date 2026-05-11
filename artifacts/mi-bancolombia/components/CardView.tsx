@@ -3,20 +3,14 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Colors from "@/constants/colors";
 import type { Card } from "@/context/AppContext";
+import { useCurrency } from "@/hooks/useCurrency";
 
 const C = Colors.light;
-
-function formatCOP(amount: number) {
-  return new Intl.NumberFormat("es-CO", {
-    style: "currency",
-    currency: "COP",
-    minimumFractionDigits: 0,
-  }).format(amount);
-}
 
 type Props = { card: Card; balanceVisible: boolean };
 
 export function CardView({ card, balanceVisible }: Props) {
+  const { formatAmount } = useCurrency();
   const isDark = card.color === "#1C1C1E";
   const textColor = isDark ? "#FFFFFF" : "#1C1C1E";
   const subTextColor = isDark ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
@@ -66,7 +60,7 @@ export function CardView({ card, balanceVisible }: Props) {
             {card.type === "credit" ? "DISPONIBLE" : "SALDO"}
           </Text>
           <Text style={[styles.bottomValue, { color: textColor }]}>
-            {balanceVisible ? formatCOP(card.balance) : "•••••"}
+            {balanceVisible ? formatAmount(card.balance) : "•••••"}
           </Text>
         </View>
       </View>

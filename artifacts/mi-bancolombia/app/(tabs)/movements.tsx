@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TransactionItem } from "@/components/TransactionItem";
 import Colors from "@/constants/colors";
 import { useApp } from "@/context/AppContext";
+import { useCurrency } from "@/hooks/useCurrency";
 
 const C = Colors.light;
 
@@ -41,14 +42,6 @@ function formatGroupDate(dateStr: string) {
   });
 }
 
-function formatCOP(amount: number) {
-  return new Intl.NumberFormat("es-CO", {
-    style: "currency",
-    currency: "COP",
-    minimumFractionDigits: 0,
-  }).format(Math.abs(amount));
-}
-
 export default function MovementsScreen() {
   const { transactions, balanceVisible, accounts } = useApp();
   const insets = useSafeAreaInsets();
@@ -57,6 +50,7 @@ export default function MovementsScreen() {
   const [selectedAccount, setSelectedAccount] = useState(accounts[0]?.id ?? "");
 
   const account = accounts.find((a) => a.id === selectedAccount) ?? accounts[0];
+  const { formatAmount } = useCurrency();
 
   const filtered = transactions
     .filter((tx) => tx.accountId === selectedAccount)
@@ -128,14 +122,14 @@ export default function MovementsScreen() {
         <View style={styles.summaryItem}>
           <Text style={styles.summaryLabel}>Ingresos</Text>
           <Text style={[styles.summaryValue, styles.summaryCredit]}>
-            {balanceVisible ? `+${formatCOP(totalCredits)}` : "•••••"}
+            {balanceVisible ? `+${formatAmount(totalCredits)}` : "•••••"}
           </Text>
         </View>
         <View style={styles.summarySep} />
         <View style={styles.summaryItem}>
           <Text style={styles.summaryLabel}>Egresos</Text>
           <Text style={[styles.summaryValue, styles.summaryDebit]}>
-            {balanceVisible ? `-${formatCOP(totalDebits)}` : "•••••"}
+            {balanceVisible ? `-${formatAmount(totalDebits)}` : "•••••"}
           </Text>
         </View>
       </View>

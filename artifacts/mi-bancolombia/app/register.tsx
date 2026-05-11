@@ -16,7 +16,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "@/context/AppContext";
 import Colors from "@/constants/colors";
-import type { DocType } from "@/constants/countries";
+import { COUNTRIES, type DocType, type Country } from "@/constants/countries";
 import { PinPad } from "@/components/PinPad";
 
 const DOC_TYPES: { label: string; value: DocType }[] = [
@@ -55,6 +55,8 @@ export default function RegisterScreen() {
   const [address, setAddress] = useState("");
   const [motherName, setMotherName] = useState("");
   const [motherPhone, setMotherPhone] = useState("");
+  const [selectedCountry, setSelectedCountry] = useState<Country>(COUNTRIES[0]);
+  const [showCountryPicker, setShowCountryPicker] = useState(false);
 
   const validate1 = () => {
     const e: Record<string, string> = {};
@@ -134,10 +136,10 @@ export default function RegisterScreen() {
       await register({
         documentType,
         documentNumber,
-        countryResidence: "CO",
-        countryBirth: "CO",
-        currencyCode: "COP",
-        currencySymbol: "$",
+        countryResidence: selectedCountry.code,
+        countryBirth: selectedCountry.code,
+        currencyCode: selectedCountry.currencyCode,
+        currencySymbol: selectedCountry.currencySymbol,
         firstName,
         secondName,
         lastName,
@@ -228,7 +230,42 @@ export default function RegisterScreen() {
               </View>
             )}
 
-            <Text style={[labelStyle, { marginTop: 16 }]}>Número de documento</Text>
+            <Text style={[labelStyle, { marginTop: 16 }]}>País de residencia</Text>
+            <TouchableOpacity
+              style={[inputStyle, styles.pickerBtn]}
+              onPress={() => setShowCountryPicker(!showCountryPicker)}
+            >
+              <Text style={{ color: C.text, fontFamily: "Inter_400Regular", fontSize: 15, flex: 1 }}>
+                {selectedCountry.flag}  {selectedCountry.name}
+              </Text>
+              <Feather name={showCountryPicker ? "chevron-up" : "chevron-down"} size={18} color={C.textSecondary} />
+            </TouchableOpacity>
+            {showCountryPicker && (
+              <View style={[styles.dropdown, { backgroundColor: C.surface, borderColor: C.border, maxHeight: 220 }]}>
+                <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false}>
+                  {COUNTRIES.map((c) => (
+                    <TouchableOpacity
+                      key={c.code}
+                      style={[styles.dropdownItem, { borderBottomColor: C.divider }]}
+                      onPress={() => { setSelectedCountry(c); setShowCountryPicker(false); }}
+                    >
+                      <Text style={{ color: c.code === selectedCountry.code ? C.yellow : C.text, fontFamily: "Inter_400Regular", fontSize: 14 }}>
+                        {c.flag}  {c.name}
+                      </Text>
+                      {c.code === selectedCountry.code && <Feather name="check" size={16} color={C.yellow} />}
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              </View>
+            )}
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8, marginTop: 4, paddingHorizontal: 4 }}>
+              <Feather name="info" size={13} color={C.textSecondary} />
+              <Text style={{ fontSize: 12, color: C.textSecondary, fontFamily: "Inter_400Regular" }}>
+                Divisa asignada: {selectedCountry.currencySymbol} {selectedCountry.currencyCode} · {selectedCountry.currency}
+              </Text>
+            </View>
+
+            <Text style={[labelStyle, { marginTop: 8 }]}>Número de documento</Text>
             <TextInput
               style={inputStyle}
               value={documentNumber}

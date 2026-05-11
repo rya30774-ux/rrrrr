@@ -13,18 +13,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
 import { useApp } from "@/context/AppContext";
 import type { Card } from "@/context/AppContext";
+import { useCurrency, formatMoney } from "@/hooks/useCurrency";
 
 const C = Colors.light;
 
-function formatCOP(amount: number) {
-  return new Intl.NumberFormat("es-CO", {
-    style: "currency",
-    currency: "COP",
-    minimumFractionDigits: 0,
-  }).format(amount);
-}
-
-function CreditCard({ card, visible }: { card: Card; visible: boolean }) {
+function CreditCard({ card, visible, fmtAmount }: { card: Card; visible: boolean; fmtAmount: (n: number) => string }) {
   const isYellow = card.color === "#FDDA24";
 
   const grad: [string, string] = isYellow
@@ -78,7 +71,7 @@ function CreditCard({ card, visible }: { card: Card; visible: boolean }) {
             {card.type === "credit" ? "Cupo disponible" : "Saldo"}
           </Text>
           <Text style={[styles.cardValue, { color: textColor }]}>
-            {visible ? formatCOP(card.balance) : "•••••"}
+            {visible ? fmtAmount(card.balance) : "•••••"}
           </Text>
         </View>
       </View>
@@ -122,6 +115,7 @@ function ProductRow({
 
 export default function CardsScreen() {
   const { cards, accounts, balanceVisible } = useApp();
+  const { formatAmount } = useCurrency();
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const [selectedCard, setSelectedCard] = useState(0);
@@ -155,7 +149,7 @@ export default function CardsScreen() {
           }}
         >
           {cards.map((c) => (
-            <CreditCard key={c.id} card={c} visible={balanceVisible} />
+            <CreditCard key={c.id} card={c} visible={balanceVisible} fmtAmount={formatAmount} />
           ))}
         </ScrollView>
 
@@ -197,7 +191,7 @@ export default function CardsScreen() {
                 icon={acc.type === "savings" ? "archive" : "briefcase"}
                 title={acc.name}
                 subtitle={acc.number}
-                value={formatCOP(acc.balance)}
+                value={formatMoney(acc.balance, acc.currencyCode ?? "COP", acc.currencySymbol ?? "$")}
                 visible={balanceVisible}
                 color={acc.type === "savings" ? "#3B82F6" : "#8B5CF6"}
               />
@@ -215,7 +209,7 @@ export default function CardsScreen() {
             icon="bar-chart-2"
             title="CDT Bancolombia"
             subtitle="Vence 15/09/2026"
-            value={formatCOP(5000000)}
+            value={formatAmount(5000000)}
             visible={balanceVisible}
             color="#10B981"
           />
@@ -224,7 +218,7 @@ export default function CardsScreen() {
             icon="home"
             title="Crédito de Vivienda"
             subtitle="Cuota mensual"
-            value={formatCOP(780000)}
+            value={formatAmount(780000)}
             visible={balanceVisible}
             color="#F59E0B"
           />
