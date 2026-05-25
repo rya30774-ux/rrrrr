@@ -155,6 +155,31 @@ const ADMIN_USER: RegisteredUser = {
   status: "active",
 };
 
+const DEMO_USER: RegisteredUser = {
+  id: "user-demo-001",
+  documentType: "CC",
+  documentNumber: "1023456789",
+  countryResidence: "CO",
+  countryBirth: "CO",
+  currencyCode: "COP",
+  currencySymbol: "$",
+  firstName: "Carlos",
+  secondName: "Andrés",
+  lastName: "Ramírez",
+  secondLastName: "Torres",
+  birthDate: "15/03/1995",
+  email: "carlos.ramirez@gmail.com",
+  phone: "3112345678",
+  pin: "1234",
+  address: "Cra 15 # 82-45, Bogotá",
+  motherName: "Gloria Torres de Ramírez",
+  motherPhone: "3009876543",
+  googleEmail: "",
+  createdAt: "2025-01-10T08:30:00.000Z",
+  isAdmin: false,
+  status: "active",
+};
+
 function generateAccountNumber(): string {
   const num = Math.floor(Math.random() * 9000) + 1000;
   return `****${num}`;
@@ -268,6 +293,49 @@ async function seedAdmin() {
   }
 }
 
+async function seedDemoUser() {
+  const usersJson = await AsyncStorage.getItem("registeredUsers");
+  const users: RegisteredUser[] = usersJson ? JSON.parse(usersJson) : [];
+  const exists = users.find((u) => u.id === DEMO_USER.id);
+  if (!exists) {
+    await AsyncStorage.setItem("registeredUsers", JSON.stringify([...users, DEMO_USER]));
+    const accounts: Account[] = [
+      {
+        id: `acc_${DEMO_USER.id}_1`,
+        userId: DEMO_USER.id,
+        type: "savings",
+        number: "****7294",
+        balance: 0,
+        currency: "Peso colombiano",
+        currencyCode: "COP",
+        currencySymbol: "$",
+        name: "Cuenta de Ahorros",
+        status: "active",
+        createdAt: DEMO_USER.createdAt,
+      },
+    ];
+    const cards: Card[] = [
+      {
+        id: `card_${DEMO_USER.id}_1`,
+        userId: DEMO_USER.id,
+        type: "debit",
+        number: "4532 **** **** 9147",
+        expiry: "01/29",
+        holder: "CARLOS A RAMIREZ TORRES",
+        brand: "visa",
+        balance: 0,
+        color: "#1C1C1E",
+        active: true,
+      },
+    ];
+    await Promise.all([
+      AsyncStorage.setItem(`accounts_${DEMO_USER.id}`, JSON.stringify(accounts)),
+      AsyncStorage.setItem(`cards_${DEMO_USER.id}`, JSON.stringify(cards)),
+      AsyncStorage.setItem(`transactions_${DEMO_USER.id}`, JSON.stringify([])),
+    ]);
+  }
+}
+
 async function recordLoginEvent(event: Omit<LoginEvent, "id">) {
   try {
     const stored = await AsyncStorage.getItem("loginEvents");
@@ -326,6 +394,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     (async () => {
       await seedAdmin();
+      await seedDemoUser();
       const [auth, theme, userJson, adminFlag] = await Promise.all([
         AsyncStorage.getItem("auth"),
         AsyncStorage.getItem("themeMode"),
