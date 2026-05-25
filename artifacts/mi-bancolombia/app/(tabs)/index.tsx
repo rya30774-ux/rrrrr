@@ -2,6 +2,7 @@ import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React from "react";
 import {
+  Alert,
   Image,
   Platform,
   ScrollView,
@@ -65,7 +66,7 @@ export default function HomeScreen() {
           </View>
         </View>
         <View style={styles.headerRight}>
-          <TouchableOpacity style={[styles.iconBtn, { backgroundColor: C.surface }]}>
+          <TouchableOpacity style={[styles.iconBtn, { backgroundColor: C.surface }]} onPress={() => Alert.alert("Notificaciones", "\u2022 Pago de servicio EPM realizado\n\u2022 Transferencia recibida de $120.000\n\u2022 Tu CDT vence en 15 d\u00edas\n\u2022 Promoci\u00f3n: 2x1 en cine")}>
             <Feather name="bell" size={20} color={C.text} />
             <View style={styles.notifDot} />
           </TouchableOpacity>
@@ -124,7 +125,7 @@ export default function HomeScreen() {
             <View style={{ flex: 1 }}>
               <Text style={styles.bannerTitle}>¡Conoce nuestros CDTs!</Text>
               <Text style={styles.bannerSub}>Rentabilidad hasta 12% E.A.</Text>
-              <TouchableOpacity style={[styles.bannerBtn, { backgroundColor: C.yellow }]}>
+              <TouchableOpacity style={[styles.bannerBtn, { backgroundColor: C.yellow }]} onPress={() => Alert.alert("CDT Bancolombia", "Plazo: 90-360 d\u00edas\nTasa: hasta 12% E.A.\nM\u00ednimo: $500.000\n\nVisita una sucursal o agenda asesor\u00eda desde la app.")}>
                 <Text style={styles.bannerBtnText}>Ver más</Text>
               </TouchableOpacity>
             </View>

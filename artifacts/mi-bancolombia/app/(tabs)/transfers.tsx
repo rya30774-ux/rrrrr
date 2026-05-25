@@ -31,7 +31,7 @@ const CONTACTS: Contact[] = [
 export default function TransfersScreen() {
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === "web" ? 67 : insets.top;
-  const { accounts, balanceVisible } = useApp();
+  const { accounts, balanceVisible, updateAccount, addTransaction, currentUser } = useApp();
   const { currencySymbol, currencyCode, formatAmount } = useCurrency();
   const [amount, setAmount] = useState("");
   const [selected, setSelected] = useState<Contact | null>(null);
@@ -46,9 +46,28 @@ export default function TransfersScreen() {
     ? new Intl.NumberFormat("es-CO").format(parseInt(amount))
     : "";
 
-  const handleTransfer = () => {
-    if (!selected || !amount) return;
+  const handleTransfer = async () => {
+    if (!selected || !amount || !currentUser) return;
+    const val = parseInt(amount);
+    const fromAccount = accounts[0];
+    if (!fromAccount || fromAccount.balance < val) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      Alert.alert("Saldo insuficiente", `No tienes fondos suficientes en tu ${fromAccount?.name ?? "cuenta"}.`);
+      return;
+    }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const newBalance = fromAccount.balance - val;
+    await updateAccount(currentUser.id, fromAccount.id, { balance: newBalance });
+    await addTransaction(currentUser.id, {
+      userId: currentUser.id,
+      accountId: fromAccount.id,
+      date: new Date().toISOString().split("T")[0],
+      description: `Transferencia a ${selected.name}${note ? ` · ${note}` : ""}`,
+      amount: val,
+      type: "debit",
+      category: "Transferencias",
+      status: "completed",
+    });
     Alert.alert(
       "¡Transferencia exitosa!",
       `Se enviaron ${currencySymbol}${displayAmount} ${currencyCode} a ${selected.name}`,

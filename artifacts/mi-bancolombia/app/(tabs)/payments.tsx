@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
+import { useApp } from "@/context/AppContext";
 import { useCurrency } from "@/hooks/useCurrency";
 
 const C = Colors.light;
@@ -43,6 +44,7 @@ const RECHARGE_VALUES = ["2000", "5000", "10000", "20000", "30000", "50000"];
 type Tab = "services" | "recharge";
 
 export default function PaymentsScreen() {
+  const { accounts, currentUser, updateAccount, addTransaction } = useApp();
   const { currencySymbol, currencyCode, formatAmount } = useCurrency();
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === "web" ? 67 : insets.top;
@@ -55,13 +57,32 @@ export default function PaymentsScreen() {
     s.name.toLowerCase().includes(search.toLowerCase())
   );
 
-  const handlePay = (s: Service) => {
+  const handlePay = async (s: Service) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     Alert.alert("Pagar servicio", `¿Confirmar pago a ${s.name}?`, [
       { text: "Cancelar", style: "cancel" },
       {
         text: "Confirmar",
-        onPress: () => {
+        onPress: async () => {
+          const fromAccount = accounts[0];
+          if (!fromAccount) return;
+          const cost = 45000 + Math.floor(Math.random() * 100000);
+          if (fromAccount.balance < cost) {
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+            Alert.alert("Saldo insuficiente", `Necesitas ${formatAmount(cost)} para este pago.`);
+            return;
+          }
+          await updateAccount(currentUser.id, fromAccount.id, { balance: fromAccount.balance - cost });
+          await addTransaction(currentUser.id, {
+            userId: currentUser.id,
+            accountId: fromAccount.id,
+            date: new Date().toISOString().split("T")[0],
+            description: `Pago ${s.name}`,
+            amount: cost,
+            type: "debit",
+            category: s.category === "Telefonía" || s.category === "Streaming" ? "Servicios" : s.category,
+            status: "completed",
+          });
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
           Alert.alert("✓ Pago exitoso", `Pago a ${s.name} realizado correctamente`);
         },
@@ -69,12 +90,30 @@ export default function PaymentsScreen() {
     ]);
   };
 
-  const handleRecharge = () => {
-    if (!phone || !selectedRecharge) return;
+  const handleRecharge = async () => {
+    if (!phone || !selectedRecharge || !currentUser) return;
+    const val = parseInt(selectedRecharge);
+    const fromAccount = accounts[0];
+    if (!fromAccount || fromAccount.balance < val) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      Alert.alert("Saldo insuficiente", "No tienes fondos suficientes para esta recarga.");
+      return;
+    }
+    await updateAccount(currentUser.id, fromAccount.id, { balance: fromAccount.balance - val });
+    await addTransaction(currentUser.id, {
+      userId: currentUser.id,
+      accountId: fromAccount.id,
+      date: new Date().toISOString().split("T")[0],
+      description: `Recarga celular ${phone}`,
+      amount: val,
+      type: "debit",
+      category: "Servicios",
+      status: "completed",
+    });
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     Alert.alert(
       "✓ Recarga exitosa",
-      `Recarga de ${formatAmount(parseInt(selectedRecharge))} al ${phone}`,
+      `Recarga de ${formatAmount(val)} al ${phone}`,
       [{ text: "OK", onPress: () => { setPhone(""); setSelectedRecharge(""); } }]
     );
   };

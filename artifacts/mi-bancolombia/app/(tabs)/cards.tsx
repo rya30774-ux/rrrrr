@@ -126,7 +126,7 @@ export default function CardsScreen() {
     <View style={[styles.container, { paddingTop: topPad }]}>
       <View style={styles.header}>
         <Text style={styles.title}>Mis Productos</Text>
-        <TouchableOpacity style={styles.addBtn}>
+        <TouchableOpacity style={styles.addBtn} onPress={() => Alert.alert("Solicitar producto", "Puedes solicitar:\n\u2022 Nueva cuenta de ahorros\n\u2022 Tarjeta de cr\u00e9dito\n\u2022 CDT\n\nVisita una sucursal o agenda asesor\u00eda.")}>
           <Feather name="plus" size={20} color={C.text} />
         </TouchableOpacity>
       </View>
@@ -166,12 +166,12 @@ export default function CardsScreen() {
 
         <View style={styles.quickActionsRow}>
           {[
-            { icon: "lock" as const, label: "Bloquear" },
-            { icon: "eye-off" as const, label: "Pin" },
-            { icon: "refresh-cw" as const, label: "Reemplazar" },
-            { icon: "settings" as const, label: "Gestionar" },
+            { icon: "lock" as const, label: "Bloquear", action: () => Alert.alert("Bloquear tarjeta", "Tu tarjeta ha sido bloqueada temporalmente. Puedes desbloquearla desde Gestionar.") },
+            { icon: "eye-off" as const, label: "Pin", action: () => Alert.alert("Cambiar PIN", "Función disponible próximamente.") },
+            { icon: "refresh-cw" as const, label: "Reemplazar", action: () => Alert.alert("Reemplazar tarjeta", "Solicitud enviada. Tu nueva tarjeta llegará en 5-7 días hábiles.") },
+            { icon: "settings" as const, label: "Gestionar", action: () => Alert.alert("Gestionar tarjeta", "Opciones: Cambiar límite \u00b7 Activar notificaciones \u00b7 Desbloquear.") },
           ].map((a) => (
-            <TouchableOpacity key={a.label} style={styles.quickAction}>
+            <TouchableOpacity key={a.label} style={styles.quickAction} onPress={a.action} activeOpacity={0.7}>
               <View style={styles.quickActionIcon}>
                 <Feather name={a.icon} size={18} color={C.text} />
               </View>
