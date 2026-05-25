@@ -1,0 +1,43 @@
+~/workspace$ git remote add github https://github.com/litiogonzalo9-pixel/MiBancolombia_Analisis.git
+~/workspace$ git remote remove github 2>/dev/null; git remote add github https://github.com/litiogonzalo9-pixel/MiBancolombia_Analisis.git
+~/workspace$ git remote -v
+github  https://github.com/litiogonzalo9-pixel/MiBancolombia_Analisis.git (fetch)
+github  https://github.com/litiogonzalo9-pixel/MiBancolombia_Analisis.git (push)
+gitsafe-backup  git://gitsafe:5418/backup.git (fetch)
+gitsafe-backup  git://gitsafe:5418/backup.git (push)
+replit  https://git.replit.com/@usuario123/mi-proyecto.git (fetch)
+replit  https://git.replit.com/@usuario123/mi-proyecto.git (push)
+~/workspace$ github  https://github.com/litiogonzalo9-pixel/MiBancolombia_Analisis.git (fetch)
+github  https://github.com/litiogonzalo9-pixel/MiBancolombia_Analisis.git (push)
+bash: syntax error near unexpected token `('
+bash: syntax error near unexpected token `('
+~/workspace$ git push github main
+batch response: @litiogonzalo9-pixel can not upload new objects to public fork litiogonzalo9-pixel/MiBancolombia_Analisis       
+error: failed to push some refs to 'https://github.com/litiogonzalo9-pixel/MiBancolombia_Analisis.git'
+~/workspace$ gh repo clone litiogonzalo9-pixel/MiBancolombia_Analisis
+To get started with GitHub CLI, please run:  gh auth login
+Alternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.
+~/workspace$ ssh-keygen -t ed25519 -C "tu_email@github.com" -f ~/.ssh/id_ed25519 -N ""
+cat ~/.ssh/id_ed25519.pub
+Generating public/private ed25519 key pair.
+Created directory '/home/runner/.ssh'.
+Your identification has been saved in /home/runner/.ssh/id_ed25519
+Your public key has been saved in /home/runner/.ssh/id_ed25519.pub
+The key fingerprint is:
+SHA256:YKOOEfYtDfq4J/mv0e8l9N4DLWcM3evj+7XGkrOyhpg tu_email@github.com
+The key's randomart image is:
++--[ED25519 256]--+
+|                 |
+|                 |
+|  o . +    . .   |
+| . + * o  . . .  |
+|  o + o S  +   . |
+|   * o . .o = .  |
+|  o.+ . + += .o .|
+|  o... E = +.+ooo|
+|  .+oo..o o.++B=.|
++----[SHA256]-----+
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJY2iOJ0go+HEOXpZ93awjZ/Ys/ZjLj7P1pmW4eKqwLk tu_email@github.com
+~/workspace$ git remote set-url github git@github.com:litiogonzalo9-pixel/MiBancolombia_Analisis.git
+~/workspace$ ^C
+~/workspace$ 
