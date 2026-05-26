@@ -1,7 +1,7 @@
 [[ports]]
-localPort = 8080
-externalPort = 80
+localPort = 5173
+externalPort = 8080
+exposeLocalhost = true
 
-[[ports]]
-localPort = 22949
-externalPort = 3000
+[agent]
+expertMode = true
